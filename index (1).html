@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RTU CSE Companion — Prince</title>
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#f7f1ec" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RTU CSE" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d8b4fe'/%3E%3Cstop offset='100%25' stop-color='%23f9a8d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='180' fill='%231e1b2e'%3ERTU%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #f7f1ec;
+      --text-main: #1f1d2b;
+      --text-soft: #6e6a7c;
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.80);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-shadow: 0 12px 32px rgba(135, 114, 148, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --btn-glass: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.48));
+      --ok-bg: rgba(167, 243, 208, 0.50);
+      --ok-text: #0f766e;
+      --warn-bg: rgba(254, 215, 170, 0.58);
+      --warn-text: #b45309;
+      --danger-bg: rgba(254, 205, 211, 0.58);
+      --danger-text: #be123c;
+      --purple-bg: rgba(233, 213, 255, 0.58);
+      --purple-text: #6b21a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(233, 213, 255, 0.75) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(253, 224, 208, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 75% 75%, rgba(207, 250, 254, 0.68) 0%, transparent 50%),
+        radial-gradient(circle at 20% 85%, rgba(252, 231, 243, 0.75) 0%, transparent 50%),
+        var(--bg-base);
+      background-attachment: fixed;
+      padding: 18px 16px 128px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill {
+      background: var(--btn-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(135, 114, 148, 0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.25); }
+    }
+
+    /* Hero Assistant Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+      padding: 24px 20px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .live-clock-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 14px;
+    }
+
+    .aura-orb {
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(216, 180, 254, 0.80) 32%,
+        rgba(165, 243, 252, 0.68) 64%,
+        rgba(253, 186, 116, 0.58) 100%);
+      box-shadow:
+        0 14px 36px rgba(192, 132, 252, 0.28),
+        inset -8px -10px 22px rgba(168, 85, 247, 0.22),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.95);
+      animation: floatOrb 6s ease-in-out infinite;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .hero-greeting {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    /* Personal Assistant Live Briefing Box */
+    .assistant-brief {
+      margin: 14px auto 0;
+      max-width: 580px;
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 14px 16px;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(135, 114, 148, 0.06);
+    }
+
+    .brief-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .brief-main {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .brief-sub {
+      font-size: 0.80rem;
+      color: var(--text-soft);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .hero-progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      margin: 14px auto 6px;
+      max-width: 580px;
+      overflow: hidden;
+    }
+
+    .hero-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #99f6e4, #c4b5fd, #fbcfe8);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-meta {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    /* Segmented Glass Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      box-shadow: 0 6px 20px rgba(135, 114, 148, 0.06);
+    }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .seg-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--glass-bg-strong);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(135, 114, 148, 0.12);
+    }
+
+    /* Cards & Grids */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .glass-card.live-now {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid #c084fc;
+      box-shadow: 0 12px 32px rgba(168, 85, 247, 0.16);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .card-code {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .pct-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .pct-big {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .pct-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .chip-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .chip-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .chip-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .chip-purple { background: var(--purple-bg); color: var(--purple-text); }
+
+    /* Day Selector Pills */
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .day-pills::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.5);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .day-pill.active {
+      background: linear-gradient(135deg, #e9d5ff, #fce7f3);
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.14);
+    }
+
+    /* Timetable Slot Row */
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slot-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--purple-text);
+      background: var(--purple-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Glossy Glass Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .glass-btn {
+      flex: 1;
+      background: var(--btn-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(135, 114, 148, 0.08), inset 0 1px 0 rgba(255,255,255,1);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .glass-btn:active { transform: scale(0.96); }
+    .glass-btn.present:hover { background: rgba(209, 250, 229, 0.78); }
+    .glass-btn.absent:hover { background: rgba(254, 226, 226, 0.78); }
+    .glass-btn.undo { flex: 0 0 auto; padding: 8px 12px; color: var(--text-soft); }
+
+    /* Inputs & Selects */
+    .glass-input, .glass-textarea, .glass-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      outline: none;
+      margin-top: 6px;
+    }
+
+    /* Lab Checklist */
+    .lab-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .lab-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #a855f7;
+      margin-top: 2px;
+    }
+
+    .lab-item.done span {
+      text-decoration: line-through;
+      color: var(--text-soft);
+    }
+
+    /* AI Response Box */
+    .ai-output {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--text-main);
+    }
+
+    /* Floating Bottom Ask Bar */
+    .floating-ask {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 748px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px rgba(116, 96, 130, 0.16);
+      border-radius: 999px;
+      padding: 6px 8px 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .floating-ask input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .spark-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.9);
+      background: linear-gradient(135deg, #d8b4fe, #93c5fd, #fbcfe8);
+      color: #1f1d2b;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.25);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div>
+      <div class="brand-title">Hii Prince 👋</div>
+      <div class="brand-sub">GEC Bharatpur • CSE Sem 1 (Section A • Room R3)</div>
+    </div>
+    <div class="header-pills">
+      <span class="glass-pill">🎯 Target: 75%</span>
+      <span class="glass-pill"><span class="dot-live"></span><span id="header-tab-label">Live Today</span></span>
+    </div>
+  </header>
+
+  <!-- Hero Personal Assistant Card -->
+  <section class="hero-card">
+    <div class="live-clock-bar">
+      <span>🗓️ <span id="live-date">--</span></span>
+      <span>•</span>
+      <span>⏰ <span id="live-time">--:--:--</span></span>
+    </div>
+
+    <div class="aura-orb"></div>
+    <h1 class="hero-greeting" id="dynamic-greeting">Good evening, Prince!</h1>
+
+    <!-- Smart Live Assistant Briefing -->
+    <div class="assistant-brief">
+      <div class="brief-badge chip-purple" id="brief-badge">✨ Personal Assistant</div>
+      <div class="brief-main" id="brief-main">Checking your classes and II Mid-Term schedule...</div>
+      <div class="brief-sub" id="brief-sub">Loading your timetable for Section A (CSBh, EC - Room R3)...</div>
+    </div>
+
+    <div class="hero-progress-track">
+      <div class="hero-progress-fill" id="hero-progress-fill"></div>
+    </div>
+    <div class="hero-meta" id="hero-meta">Overall Attendance: 0 / 0 classes logged</div>
+  </section>
+
+  <!-- Navigation Pills -->
+  <nav class="tab-bar">
+    <button class="seg-btn active" onclick="switchTab('timetable', 'Live Timetable', this)">🕒 Timetable</button>
+    <button class="seg-btn" onclick="switchTab('exams', 'II Mid-Term', this)">📝 Mid-Term</button>
+    <button class="seg-btn" onclick="switchTab('attendance', 'Attendance', this)">📊 Attendance</button>
+    <button class="seg-btn" onclick="switchTab('labs', 'Lab Files', this)">🧪 Labs & PYQs</button>
+    <button class="seg-btn" onclick="switchTab('ai', 'Gemini AI', this)">✦ Gemini</button>
+  </nav>
+
+  <!-- TAB 1: LIVE TIMETABLE -->
+  <main id="tab-timetable">
+    <div class="day-pills" id="day-pills"></div>
+    <div id="day-summary-banner" class="glass-card" style="margin-bottom: 14px; padding: 14px 18px;">
+      <div class="card-title" id="day-summary-title">Today's Class Summary</div>
+      <div class="card-code" id="day-summary-sub">Section A (CSBh, EC • Room R3) • w.e.f. 30/09/2026</div>
+    </div>
+    <div class="stack-list" id="timetable-list"></div>
+  </main>
+
+  <!-- TAB 2: II MID-TERM EXAM SCHEDULE -->
+  <main id="tab-exams" class="hidden">
+    <div class="glass-card" style="margin-bottom: 14px;">
+      <div class="slot-header">
+        <div>
+          <div class="card-title">B.Tech I Sem — II Mid-Term Exam</div>
+          <div class="card-code">GEC Bharatpur Notice (11/12/2026) • Carry College ID Card</div>
+        </div>
+        <span class="status-chip chip-warn" id="exam-countdown-chip">⏳ Counting down...</span>
+      </div>
+      <div class="card-code" style="margin-top:6px;">
+        Select your subject for each exam slot below so your personal assistant tells you exact subject countdowns and revision alerts:
+      </div>
+    </div>
+    <div class="stack-list" id="exams-list"></div>
+  </main>
+
+  <!-- TAB 3: ATTENDANCE -->
+  <main id="tab-attendance" class="hidden">
+    <div class="cards-grid" id="subject-grid"></div>
+  </main>
+
+  <!-- TAB 4: LABS & PYQs -->
+  <main id="tab-labs" class="hidden">
+    <div class="cards-grid" id="labs-grid" style="margin-bottom: 16px;"></div>
+
+    <div class="glass-card" style="margin-bottom: 14px;">
+      <div>
+        <div class="card-title">Quick PYQs & Exam Notes</div>
+        <div class="card-code">Save important 5-mark & 10-mark questions for Mid-Term revision</div>
+      </div>
+      <input type="text" id="pyq-subject" class="glass-input" placeholder="Subject & Unit (e.g., Digital Electronics • K-Maps)" />
+      <textarea id="pyq-text" rows="3" class="glass-textarea" placeholder="Write important question, formula, or C program note..."></textarea>
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="addPyq()">✨ Save Note</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="pyq-list"></div>
+  </main>
+
+  <!-- TAB 5: GEMINI AI ASSISTANT -->
+  <main id="tab-ai" class="hidden">
+    <div class="glass-card">
+      <div>
+        <div class="card-title">Gemini Study Companion</div>
+        <div class="card-code">Uses Gemini 3.5 Flash-Lite • Paste your free Google AI Studio key once</div>
+      </div>
+      <input type="password" id="gemini-key" class="glass-input" placeholder="Paste AIzaSy... API Key" />
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="saveKey()">Save Key</button>
+        <button class="glass-btn" onclick="exportBackup()">Export Backup</button>
+        <label class="glass-btn" style="text-align:center; cursor:pointer;">
+          Import Backup
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+      </div>
+      <div id="key-status" class="card-code"></div>
+
+      <textarea id="ai-prompt" rows="3" class="glass-textarea" placeholder="Ask anything: e.g., Give me 5 most important II Mid-Term questions for Digital Electronics..."></textarea>
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="askGemini()">✦ Ask Gemini</button>
+      </div>
+      <div id="ai-response" class="ai-output hidden"></div>
+    </div>
+  </main>
+
+  <!-- Floating Quick-Ask Bar -->
+  <div class="floating-ask">
+    <input type="text" id="quick-ask-input" placeholder="Ask Gemini about today's classes or Mid-Term..." onkeydown="if(event.key==='Enter') quickAsk()" />
+    <button class="spark-btn" onclick="quickAsk()" title="Ask Gemini">✦</button>
+  </div>
+
+  <script>
+    // Official GEC Bharatpur B.Tech Sem 1 Timetable (Section A: CSBh, EC - Room R3, w.e.f. 30/09/2026)
+    const TIMETABLE_A = {
+      Monday: [
+        { start: '09:30', end: '10:30', label: '09:30 AM – 10:30 AM', subject: 'Digital Electronics (FEC)', faculty: 'Dr. Rubina Get', room: 'Room R3', type: 'Theory', subId: 'de' },
+        { start: '10:30', end: '11:30', label: '10:30 AM – 11:30 AM', subject: 'Engineering Mathematics (FM2)', faculty: 'Ms. Ankanksha', room: 'Room R3', type: 'Theory', subId: 'math' },
+        { start: '11:30', end: '12:30', label: '11:30 AM – 12:30 PM', subject: 'Communication Skills (FE)', faculty: 'Dr. Pramod Kumari', room: 'Room R3', type: 'Theory', subId: 'comm' },
+        { start: '13:00', end: '14:00', label: '01:00 PM – 02:00 PM', subject: 'Fundamental of Cyber Security & Ethical Hacking (FCS1)', faculty: 'Mrs. Anupama Mishra', room: 'Room R3', type: 'Theory', subId: 'cyber' }
+      ],
+      Tuesday: [
+        { start: '09:30', end: '10:30', label: '09:30 AM – 10:30 AM', subject: 'Fundamental of Cyber Security & Ethical Hacking (FCS1)', faculty: 'Mrs. Anupama Mishra', room: 'Room R3', type: 'Theory', subId: 'cyber' },
+        { start: '10:30', end: '11:30', label: '10:30 AM – 11:30 AM', subject: 'Engineering Mathematics (FM2)', faculty: 'Ms. Ankanksha', room: 'Room R3', type: 'Theory', subId: 'math' },
+        { start: '11:30', end: '12:30', label: '11:30 AM – 12:30 PM', subject: 'Engineering Chemistry (FC)', faculty: 'Dr. Nawal Kishore Sahu', room: 'Room R3', type: 'Theory', subId: 'chem' },
+        { start: '13:00', end: '15:00', label: '01:00 PM – 03:00 PM', subject: 'Engg. Chemistry Lab / Comm. Skills Lab / PPS Lab / Induction', faculty: 'Batch-wise Faculty', room: 'Respective Labs', type: 'Lab (2 Hrs)', subId: 'chem' }
+      ],
+      Wednesday: [
+        { start: '09:30', end: '10:30', label: '09:30 AM – 10:30 AM', subject: 'Digital Electronics (FEC)', faculty: 'Dr. Rubina Get', room: 'Room R3', type: 'Theory', subId: 'de' },
+        { start: '10:30', end: '11:30', label: '10:30 AM – 11:30 AM', subject: 'Engineering Mathematics (FM2)', faculty: 'Ms. Ankanksha', room: 'Room R3', type: 'Theory', subId: 'math' },
+        { start: '11:30', end: '12:30', label: '11:30 AM – 12:30 PM', subject: 'Programming for Problem Solving (FCS3)', faculty: 'Mr. Dhawal Vyas', room: 'Room R3', type: 'Theory', subId: 'c_prog' },
+        { start: '13:00', end: '15:00', label: '01:00 PM – 03:00 PM', subject: 'Engg. Chemistry Lab / Comm. Skills Lab / PPS Lab / Induction', faculty: 'Batch-wise Faculty', room: 'Respective Labs', type: 'Lab (2 Hrs)', subId: 'c_prog' }
+      ],
+      Thursday: [
+        { start: '09:30', end: '11:30', label: '09:30 AM – 11:30 AM', subject: 'Programming for Problem Solving Lab (FCS)', faculty: 'Mr. Dhawal Vyas / Mr. Sumit Kumar', room: 'CS Lab', type: 'Lab (2 Hrs)', subId: 'c_prog' },
+        { start: '11:30', end: '12:30', label: '11:30 AM – 12:30 PM', subject: 'Engineering Chemistry (FC)', faculty: 'Dr. Nawal Kishore Sahu', room: 'Room R3', type: 'Theory', subId: 'chem' },
+        { start: '13:00', end: '14:00', label: '01:00 PM – 02:00 PM', subject: 'Communication Skills (FE)', faculty: 'Dr. Pramod Kumari', room: 'Room R3', type: 'Theory', subId: 'comm' },
+        { start: '14:00', end: '15:00', label: '02:00 PM – 03:00 PM', subject: 'Programming for Problem Solving (FCS3)', faculty: 'Mr. Dhawal Vyas', room: 'Room R3', type: 'Theory', subId: 'c_prog' }
+      ],
+      Friday: [
+        { start: '09:30', end: '10:30', label: '09:30 AM – 10:30 AM', subject: 'Fundamental of Cyber Security & Ethical Hacking (FCS1)', faculty: 'Mrs. Anupama Mishra', room: 'Room R3', type: 'Theory', subId: 'cyber' },
+        { start: '10:30', end: '11:30', label: '10:30 AM – 11:30 AM', subject: 'Engineering Mathematics (FM2)', faculty: 'Ms. Ankanksha', room: 'Room R3', type: 'Theory', subId: 'math' },
+        { start: '11:30', end: '12:30', label: '11:30 AM – 12:30 PM', subject: 'Engineering Chemistry (FC)', faculty: 'Dr. Nawal Kishore Sahu', room: 'Room R3', type: 'Theory', subId: 'chem' },
+        { start: '13:00', end: '14:00', label: '01:00 PM – 02:00 PM', subject: 'Programming for Problem Solving (FCS3)', faculty: 'Mr. Dhawal Vyas', room: 'Room R3', type: 'Theory', subId: 'c_prog' }
+      ],
+      Saturday: [],
+      Sunday: []
+    };
+
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    const SUBJECT_OPTIONS = [
+      'Select Subject for this Slot...',
+      'Engineering Mathematics (FM2)',
+      'Programming for Problem Solving (FCS3)',
+      'Engineering Chemistry (FC)',
+      'Digital Electronics (FEC)',
+      'Fundamental of Cyber Security & Ethical Hacking (FCS1)',
+      'Communication Skills (FE)'
+    ];
+
+    // II Mid-Term Official Slots (Notice Date: 11/12/2026)
+    const DEFAULT_MIDTERMS = [
+      { id: 'mt1', date: '2026-12-21', dateLabel: '21 Dec 2026 (Mon)', slot: 'Slot 1 • 11:00 AM – 12:00 PM', start: '11:00', end: '12:00', subject: 'Engineering Mathematics (FM2)' },
+      { id: 'mt2', date: '2026-12-21', dateLabel: '21 Dec 2026 (Mon)', slot: 'Slot 2 • 12:00 PM – 01:00 PM', start: '12:00', end: '13:00', subject: 'Communication Skills (FE)' },
+      { id: 'mt3', date: '2026-12-22', dateLabel: '22 Dec 2026 (Tue)', slot: 'Slot 1 • 11:00 AM – 12:00 PM', start: '11:00', end: '12:00', subject: 'Engineering Chemistry (FC)' },
+      { id: 'mt4', date: '2026-12-22', dateLabel: '22 Dec 2026 (Tue)', slot: 'Slot 2 • 12:00 PM – 01:00 PM', start: '12:00', end: '13:00', subject: 'Digital Electronics (FEC)' },
+      { id: 'mt5', date: '2026-12-23', dateLabel: '23 Dec 2026 (Wed)', slot: 'Slot 1 • 11:00 AM – 12:00 PM', start: '11:00', end: '12:00', subject: 'Programming for Problem Solving (FCS3)' },
+      { id: 'mt6', date: '2026-12-23', dateLabel: '23 Dec 2026 (Wed)', slot: 'Slot 2 • 12:00 PM – 01:00 PM', start: '12:00', end: '13:00', subject: 'Fundamental of Cyber Security & Ethical Hacking (FCS1)' }
+    ];
+
+    const DEFAULT_SUBJECTS = [
+      { id: 'math', name: 'Engineering Mathematics (FM2)', code: 'Ms. Ankanksha • 4 Classes/Wk', attended: 0, total: 0, history: [] },
+      { id: 'c_prog', name: 'Programming for Problem Solving (FCS3)', code: 'Mr. Dhawal Vyas • 3 Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'chem', name: 'Engineering Chemistry (FC)', code: 'Dr. Nawal Kishore Sahu • 3 Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'de', name: 'Digital Electronics (FEC)', code: 'Dr. Rubina Get • 2 Classes/Wk', attended: 0, total: 0, history: [] },
+      { id: 'cyber', name: 'Cyber Security & Ethical Hacking (FCS1)', code: 'Mrs. Anupama Mishra • 3 Classes/Wk', attended: 0, total: 0, history: [] },
+      { id: 'comm', name: 'Communication Skills (FE)', code: 'Dr. Pramod Kumari • 2 Theory + Lab', attended: 0, total: 0, history: [] }
+    ];
+
+    const DEFAULT_LABS = [
+      {
+        title: 'PPS (C Programming) Lab',
+        code: 'Mr. Dhawal Vyas / Mr. Sumit Kumar',
+        items: [
+          { text: 'Operators, Swap & Quadratic Roots Programs', done: false },
+          { text: 'Loops: Prime, Fibonacci & Pattern Printing', done: false },
+          { text: '1D & 2D Matrix Addition / Multiplication', done: false },
+          { text: 'Strings, Functions & Recursion Programs', done: false },
+          { text: 'Pointers, Structures & File Handling', done: false }
+        ]
+      },
+      {
+        title: 'Engineering Chemistry Lab (FC)',
+        code: 'Dr. Nawal Kishore Sahu',
+        items: [
+          { text: 'Hardness of Water by EDTA Method', done: false },
+          { text: 'Alkalinity & Dissolved Oxygen Determination', done: false },
+          { text: 'Proximate Analysis of Coal', done: false },
+          { text: 'Viscosity & Flash/Fire Point of Lubricant', done: false }
+        ]
+      },
+      {
+        title: 'Communication Skills Lab (FE)',
+        code: 'Dr. Pramod Kumari',
+        items: [
+          { text: 'Phonetics, Vowel & Consonant Sounds Practice', done: false },
+          { text: 'Group Discussion & Technical Presentation', done: false },
+          { text: 'Resume Writing & Formal Email Drafting', done: false }
+        ]
+      }
+    ];
+
+    let subjects = JSON.parse(localStorage.getItem('rtu_subjects_v2')) || DEFAULT_SUBJECTS;
+    let midterms = JSON.parse(localStorage.getItem('rtu_midterms_v2')) || DEFAULT_MIDTERMS;
+    let pyqs = JSON.parse(localStorage.getItem('rtu_pyqs')) || [];
+    let labs = JSON.parse(localStorage.getItem('rtu_labs_v2')) || DEFAULT_LABS;
+    let selectedDay = DAY_NAMES[new Date().getDay()] === 'Sunday' ? 'Monday' : DAY_NAMES[new Date().getDay()];
+
+    function saveAll() {
+      localStorage.setItem('rtu_subjects_v2', JSON.stringify(subjects));
+      localStorage.setItem('rtu_midterms_v2', JSON.stringify(midterms));
+      localStorage.setItem('rtu_pyqs', JSON.stringify(pyqs));
+      localStorage.setItem('rtu_labs_v2', JSON.stringify(labs));
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function formatDuration(mins) {
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
+    }
+
+    // Live Clock + Personal Assistant Intelligence
+    function updateLiveAssistant() {
+      const now = new Date();
+      const dayName = DAY_NAMES[now.getDay()];
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      // Greeting
+      const hr = now.getHours();
+      let greet = 'Good evening, Prince!';
+      if (hr < 12) greet = 'Good morning, Prince!';
+      else if (hr < 17) greet = 'Good afternoon, Prince!';
+      document.getElementById('dynamic-greeting').textContent = greet;
+
+      // Live Date & Time
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+      document.getElementById('live-time').textContent = now.toLocaleTimeString('en-IN', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      });
+
+      const todaySlots = TIMETABLE_A[dayName] || [];
+      const uniqueSubjects = [...new Set(todaySlots.map(s => s.subject.split('(')[0].trim()))];
+
+      const badge = document.getElementById('brief-badge');
+      const mainText = document.getElementById('brief-main');
+      const subText = document.getElementById('brief-sub');
+
+      // Check if an II Mid-Term Exam is happening today or upcoming
+      const todayISO = now.toISOString().slice(0, 10);
+      const todayExams = midterms.filter(e => e.date === todayISO);
+
+      if (todayExams.length > 0) {
+        badge.className = 'brief-badge chip-danger';
+        badge.textContent = '🚨 II Mid-Term Exam Day';
+        const activeExam = todayExams.find(e => nowMins >= toMinutes(e.start) && nowMins < toMinutes(e.end));
+        const nextExam = todayExams.find(e => nowMins < toMinutes(e.start));
+        if (activeExam) {
+          mainText.textContent = `Exam Live Right Now: ${activeExam.subject} (${activeExam.slot})`;
+          subText.textContent = `Ends in ${formatDuration(toMinutes(activeExam.end) - nowMins)}. Stay calm and write clean steps!`;
+        } else if (nextExam) {
+          mainText.textContent = `Next Exam Today: ${nextExam.subject} at ${nextExam.start}`;
+          subText.textContent = `Starts in ${formatDuration(toMinutes(nextExam.start) - nowMins)}. Remember your GEC Bharatpur College ID Card!`;
+        } else {
+          mainText.textContent = `Today's Mid-Term papers are done, Prince!`;
+          subText.textContent = `Check the Mid-Term tab for tomorrow's subject slots.`;
+        }
+        return;
+      }
+
+      // Regular Weekday Timetable Briefing
+      if (todaySlots.length === 0) {
+        const nextMonSlots = TIMETABLE_A['Monday'];
+        badge.className = 'brief-badge chip-ok';
+        badge.textContent = `🌿 ${dayName} • Holiday / Self-Study`;
+        mainText.textContent = `No regular classes today, Prince! You have 0 lectures scheduled.`;
+        subText.textContent = `Monday brings ${nextMonSlots.length} classes starting at 09:30 AM with ${nextMonSlots[0].subject}. Also II Mid-Terms begin on 21 Dec 2026!`;
+        return;
+      }
+
+      const currentClass = todaySlots.find(s => nowMins >= toMinutes(s.start) && nowMins < toMinutes(s.end));
+      const nextClass = todaySlots.find(s => nowMins < toMinutes(s.start));
+      const remainingClasses = todaySlots.filter(s => nowMins < toMinutes(s.end));
+
+      if (currentClass) {
+        const minsLeft = toMinutes(currentClass.end) - nowMins;
+        badge.className = 'brief-badge chip-purple';
+        badge.textContent = '🟢 Class In Progress Now';
+        mainText.textContent = `Happening Now: ${currentClass.subject} with ${currentClass.faculty} (${currentClass.room})`;
+        subText.textContent = `${formatDuration(minsLeft)} left in this slot • ${remainingClasses.length} class${remainingClasses.length > 1 ? 'es' : ''} remaining today (${todaySlots.length} total classes across ${uniqueSubjects.length} subjects).`;
+      } else if (nowMins >= toMinutes('12:30') && nowMins < toMinutes('13:00')) {
+        badge.className = 'brief-badge chip-warn';
+        badge.textContent = '☕ Lunch Break (12:30 PM – 01:00 PM)';
+        mainText.textContent = `Lunch break right now! ${remainingClasses.length} class${remainingClasses.length > 1 ? 'es' : ''} left after 01:00 PM.`;
+        subText.textContent = nextClass
+          ? `Up next at 01:00 PM: ${nextClass.subject} (${nextClass.faculty}) in ${formatDuration(toMinutes(nextClass.start) - nowMins)}.`
+          : `All classes for ${dayName} are finished.`;
+      } else if (nextClass) {
+        const minsToStart = toMinutes(nextClass.start) - nowMins;
+        badge.className = 'brief-badge chip-ok';
+        badge.textContent = `📅 ${dayName} • ${todaySlots.length} Classes (${uniqueSubjects.length} Subjects)`;
+        mainText.textContent = `Next Class: ${nextClass.subject} at ${nextClass.label.split('–')[0].trim()}`;
+        subText.textContent = `Starts in ${formatDuration(minsToStart)} with ${nextClass.faculty} (${nextClass.room}). Today's subjects: ${uniqueSubjects.join(', ')}.`;
+      } else {
+        badge.className = 'brief-badge chip-ok';
+        badge.textContent = `✨ ${dayName} Classes Complete`;
+        mainText.textContent = `All ${todaySlots.length} classes (${uniqueSubjects.length} subjects) for today are done!`;
+        subText.textContent = `Don't forget to mark your attendance in the Attendance tab so your 75% tracker stays accurate.`;
+      }
+    }
+
+    // Render Day Pills & Timetable
+    function renderDayPills() {
+      const container = document.getElementById('day-pills');
+      const todayName = DAY_NAMES[new Date().getDay()];
+      container.innerHTML = WEEKDAYS.map(day => `
+        <button class="day-pill ${selectedDay === day ? 'active' : ''}" onclick="selectDay('${day}')">
+          ${day.slice(0, 3)}${day === todayName ? ' • Today' : ''}
+        </button>
+      `).join('');
+    }
+
+    function selectDay(day) {
+      selectedDay = day;
+      renderDayPills();
+      renderTimetable();
+    }
+
+    function renderTimetable() {
+      const slots = TIMETABLE_A[selectedDay] || [];
+      const now = new Date();
+      const isToday = DAY_NAMES[now.getDay()] === selectedDay;
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      const uniqueSubs = [...new Set(slots.map(s => s.subject.split('(')[0].trim()))];
+      document.getElementById('day-summary-title').textContent =
+        slots.length === 0
+          ? `${selectedDay}: No Scheduled Classes`
+          : `${selectedDay}: ${slots.length} Classes • ${uniqueSubs.length} Subjects`;
+      document.getElementById('day-summary-sub').textContent =
+        slots.length === 0
+          ? 'Saturday & Sunday are off in the tentative timetable — ideal for lab files & Mid-Term prep.'
+          : `Subjects: ${uniqueSubs.join(' • ')}`;
+
+      const list = document.getElementById('timetable-list');
+      if (slots.length === 0) {
+        list.innerHTML = `
+          <div class="glass-card">
+            <div class="card-title">Relax & Revise, Prince 🌿</div>
+            <div class="card-code">No lectures scheduled for ${selectedDay}. Check II Mid-Term slots or review your Lab checklist.</div>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = slots.map(s => {
+        const isLive = isToday && nowMins >= toMinutes(s.start) && nowMins < toMinutes(s.end);
+        const isDone = isToday && nowMins >= toMinutes(s.end);
+        let statusTag = `<span class="status-chip chip-ok">${s.type}</span>`;
+        if (isLive) statusTag = `<span class="status-chip chip-purple">🟢 Live Now</span>`;
+        else if (isDone) statusTag = `<span class="status-chip" style="background:rgba(0,0,0,0.06);color:var(--text-soft);">✓ Completed</span>`;
+
+        return `
+          <div class="glass-card ${isLive ? 'live-now' : ''}">
+            <div class="slot-header">
+              <span class="slot-time">⏰ ${s.label}</span>
+              ${statusTag}
+            </div>
+            <div>
+              <div class="card-title">${s.subject}</div>
+              <div class="card-code">👨‍🏫 ${s.faculty} • 📍 ${s.room}</div>
+            </div>
+            <div class="btn-row">
+              <button class="glass-btn present" onclick="quickMarkSubject('${s.subId}', true)">✓ Attended</button>
+              <button class="glass-btn absent" onclick="quickMarkSubject('${s.subId}', false)">✕ Missed</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickMarkSubject(subId, isPresent) {
+      mark(subId, isPresent);
+      const sub = subjects.find(s => s.id === subId);
+      if (sub) {
+        alert(`${isPresent ? 'Marked Present' : 'Marked Absent'} for ${sub.name} (${sub.attended}/${sub.total})`);
+      }
+    }
+
+    // Render II Mid-Term Exams
+    function renderExams() {
+      const now = new Date();
+      const firstExam = new Date('2026-12-21T11:00:00');
+      const diffMs = firstExam - now;
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const chip = document.getElementById('exam-countdown-chip');
+      if (diffDays > 0) chip.textContent = `⏳ Starts in ${diffDays} day${diffDays > 1 ? 's' : ''}`;
+      else if (diffDays >= -2) chip.textContent = `🔥 Exam Week Active`;
+      else chip.textContent = `✓ Completed`;
+
+      const list = document.getElementById('exams-list');
+      list.innerHTML = midterms.map((ex, idx) => {
+        const examDateObj = new Date(`${ex.date}T${ex.start}:00`);
+        const daysLeft = Math.ceil((examDateObj - now) / (1000 * 60 * 60 * 24));
+        const badgeText = daysLeft > 0 ? `In ${daysLeft} day${daysLeft > 1 ? 's' : ''}` : (daysLeft === 0 ? 'Today!' : 'Done');
+
+        return `
+          <div class="glass-card">
+            <div class="slot-header">
+              <span class="slot-time">📅 ${ex.dateLabel}</span>
+              <span class="status-chip chip-warn">${badgeText}</span>
+            </div>
+            <div>
+              <div class="card-title">${ex.subject}</div>
+              <div class="card-code">${ex.slot} • Reporting: 10:45 AM with College ID</div>
+            </div>
+            <div>
+              <select class="glass-select" onchange="updateMidtermSubject(${idx}, this.value)">
+                ${SUBJECT_OPTIONS.map(opt => `<option value="${opt}" ${ex.subject === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMidtermSubject(idx, newSub) {
+      if (newSub.startsWith('Select Subject')) return;
+      midterms[idx].subject = newSub;
+      saveAll();
+      renderExams();
+      updateLiveAssistant();
+    }
+
+    // Attendance Logic
+    function getStatusInfo(att, tot) {
+      if (tot === 0) return { text: 'Tap + Present to start', cls: 'chip-ok' };
+      const pct = (att / tot) * 100;
+      if (pct >= 75) {
+        const bunk = Math.floor((att - 0.75 * tot) / 0.75);
+        return bunk > 0
+          ? { text: `✨ Safe to miss ${bunk} class${bunk > 1 ? 'es' : ''}`, cls: 'chip-ok' }
+          : { text: '🌿 On track • Don’t miss next', cls: 'chip-warn' };
+      } else {
+        const need = Math.ceil((0.75 * tot - att) / 0.25);
+        return { text: `⚠️ Need ${need} class${need > 1 ? 'es' : ''}`, cls: 'chip-danger' };
+      }
+    }
+
+    function mark(id, isPresent) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub) return;
+      sub.total += 1;
+      if (isPresent) sub.attended += 1;
+      sub.history.push(isPresent ? 1 : 0);
+      saveAll();
+      renderAttendance();
+    }
+
+    function undo(id) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub || sub.history.length === 0) return;
+      const last = sub.history.pop();
+      sub.total -= 1;
+      sub.attended -= last;
+      saveAll();
+      renderAttendance();
+    }
+
+    function renderAttendance() {
+      const grid = document.getElementById('subject-grid');
+      grid.innerHTML = '';
+      let totAtt = 0, totCls = 0;
+
+      subjects.forEach(s => {
+        totAtt += s.attended;
+        totCls += s.total;
+        const pct = s.total === 0 ? 0 : Math.round((s.attended / s.total) * 100);
+        const info = getStatusInfo(s.attended, s.total);
+
+        const card = document.createElement('div');
+        card.className = 'glass-card';
+        card.innerHTML = `
+          <div>
+            <div class="card-title">${s.name}</div>
+            <div class="card-code">${s.code}</div>
+            <div class="pct-row">
+              <span class="pct-big">${s.total === 0 ? '--' : pct + '%'}</span>
+              <span class="pct-sub">${s.attended} / ${s.total} classes</span>
+            </div>
+          </div>
+          <div class="status-chip ${info.cls}">${info.text}</div>
+          <div class="btn-row">
+            <button class="glass-btn present" onclick="mark('${s.id}', true)">+ Present</button>
+            <button class="glass-btn absent" onclick="mark('${s.id}', false)">+ Absent</button>
+            <button class="glass-btn undo" onclick="undo('${s.id}')" title="Undo">↺</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const overall = totCls === 0 ? 0 : ((totAtt / totCls) * 100).toFixed(1);
+      const overallNum = parseFloat(overall);
+      document.getElementById('hero-progress-fill').style.width = `${Math.min(100, overallNum)}%`;
+
+      if (totCls === 0) {
+        document.getElementById('hero-meta').textContent = 'Overall Attendance: 0 / 0 classes logged';
+      } else {
+        document.getElementById('hero-meta').textContent = `Overall Attendance: ${overall}% (${totAtt} / ${totCls} classes logged)`;
+      }
+    }
+
+    // Labs & PYQs
+    function renderLabs() {
+      const grid = document.getElementById('labs-grid');
+      grid.innerHTML = labs.map((lab, lIdx) => `
+        <div class="glass-card">
+          <div>
+            <div class="card-title">${lab.title}</div>
+            <div class="card-code">${lab.code}</div>
+            <div style="margin-top:10px;">
+              ${lab.items.map((item, iIdx) => `
+                <label class="lab-item ${item.done ? 'done' : ''}">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleLab(${lIdx}, ${iIdx})" />
+                  <span style="font-size:0.83rem; line-height:1.35;">${item.text}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleLab(lIdx, iIdx) {
+      labs[lIdx].items[iIdx].done = !labs[lIdx].items[iIdx].done;
+      saveAll();
+      renderLabs();
+    }
+
+    function addPyq() {
+      const sub = document.getElementById('pyq-subject').value.trim();
+      const text = document.getElementById('pyq-text').value.trim();
+      if (!sub || !text) return;
+      pyqs.unshift({ id: Date.now(), sub, text });
+      document.getElementById('pyq-subject').value = '';
+      document.getElementById('pyq-text').value = '';
+      saveAll();
+      renderPyqs();
+    }
+
+    function deletePyq(id) {
+      pyqs = pyqs.filter(p => p.id !== id);
+      saveAll();
+      renderPyqs();
+    }
+
+    function renderPyqs() {
+      const list = document.getElementById('pyq-list');
+      list.innerHTML = pyqs.map(p => `
+        <div class="glass-card">
+          <div>
+            <div class="card-title">${p.sub}</div>
+            <p style="font-size:0.85rem; margin-top:8px; line-height:1.5; white-space:pre-wrap; color:var(--text-main);">${p.text}</p>
+          </div>
+          <div class="btn-row">
+            <button class="glass-btn absent" onclick="deletePyq(${p.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Gemini AI + Backup/Restore
+    function saveKey() {
+      const key = document.getElementById('gemini-key').value.trim();
+      localStorage.setItem('rtu_gemini_key', key);
+      document.getElementById('key-status').textContent = key ? '✓ Gemini API key saved locally.' : 'API key cleared.';
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ subjects, midterms, pyqs, labs }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prince-rtu-companion-backup.json';
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.subjects) subjects = parsed.subjects;
+          if (parsed.midterms) midterms = parsed.midterms;
+          if (parsed.pyqs) pyqs = parsed.pyqs;
+          if (parsed.labs) labs = parsed.labs;
+          saveAll();
+          renderAttendance();
+          renderExams();
+          renderLabs();
+          renderPyqs();
+          alert('Backup restored successfully!');
+        } catch (err) {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function askGemini(customPrompt) {
+      const key = localStorage.getItem('rtu_gemini_key') || document.getElementById('gemini-key').value.trim();
+      const promptBox = document.getElementById('ai-prompt');
+      const prompt = customPrompt || promptBox.value.trim();
+      const out = document.getElementById('ai-response');
+
+      if (!prompt) return;
+      if (!key) {
+        out.classList.remove('hidden');
+        out.textContent = 'Please paste and save your free Google AI Studio Gemini API key above first.';
+        return;
+      }
+
+      out.classList.remove('hidden');
+      out.textContent = 'Thinking calmly... ✨';
+
+      const todayName = DAY_NAMES[new Date().getDay()];
+      const todaySchedule = (TIMETABLE_A[todayName] || []).map(s => `${s.label}: ${s.subject}`).join('; ') || 'No classes today';
+      const examContext = midterms.map(m => `${m.dateLabel} (${m.slot}): ${m.subject}`).join('; ');
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are Prince's personal RTU B.Tech 1st Year CSE assistant at Engineering College Bharatpur (Section A, Room R3).
+Today is ${todayName}. Today's timetable: ${todaySchedule}.
+II Mid-Term schedule: ${examContext}.
+Answer clearly, warmly, and concisely:
+
+${prompt}`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        out.textContent = reply || (data?.error?.message ? `API Error: ${data.error.message}` : 'No response received.');
+      } catch (err) {
+        out.textContent = 'Network error. Check your internet connection and API key.';
+      }
+    }
+
+    function quickAsk() {
+      const input = document.getElementById('quick-ask-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      const aiTabBtn = document.querySelectorAll('.seg-btn')[4];
+      switchTab('ai', 'Gemini AI', aiTabBtn);
+      document.getElementById('ai-prompt').value = q;
+      askGemini(q);
+    }
+
+    function switchTab(tab, label, btn) {
+      ['timetable', 'exams', 'attendance', 'labs', 'ai'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('header-tab-label').textContent = label;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    updateLiveAssistant();
+    setInterval(updateLiveAssistant, 1000);
+    renderDayPills();
+    renderTimetable();
+    renderExams();
+    renderAttendance();
+    renderLabs();
+    renderPyqs();
+
+    const savedKey = localStorage.getItem('rtu_gemini_key');
+    if (savedKey) {
+      document.getElementById('gemini-key').value = savedKey;
+      document.getElementById('key-status').textContent = '✓ Gemini API key loaded from browser.';
+    }
+  </script>
+</body>
+</html>
